@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comedor El Chapín - Mobile Ready</title>
+    
+    <style>
+        :root {
+            --primary: #0091ea;
+            --success: #2e7d32;
+            --warning: #f9a825;
+            --danger: #c62828;
+            --dark: #263238;
+            --light: #ffffff;
+            --bg: #eceff1;
+        }
+
+        /* RESET Y BASE MÓVIL */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); margin: 0; padding: 10px; color: var(--dark); }
+        
+        header { 
+            text-align: center; margin-bottom: 15px; background: white; 
+            padding: 15px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+        }
+
+        h1 { font-size: 1.5rem; margin: 0 0 15px 0; color: var(--primary); }
+
+        /* SELECTOR DE ROLES ADAPTABLE */
+        #selector-rol { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 600px) { #selector-rol { grid-template-columns: repeat(3, 1fr); } }
+
+        .btn-rol { 
+            padding: 15px; cursor: pointer; border: 2px solid var(--primary); 
+            background: white; color: var(--primary); font-weight: bold; border-radius: 12px; 
+            font-size: 1rem; transition: 0.2s;
+        }
+        .btn-rol:active { background: var(--primary); color: white; transform: scale(0.98); }
+
+        /* SECCIONES PRINCIPALES */
+        .role-section { 
+            background: white; width: 100%; max-width: 900px; margin: 0 auto; padding: 15px; 
+            border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+        }
+
+        .btn-regresar {
+            background: #546e7a; color: white; border: none; padding: 12px;
+            border-radius: 8px; cursor: pointer; margin-bottom: 15px; width: 100%; font-weight: bold;
+        }
+
+        /* CONTROLES DE CANTIDAD (MÓVIL) */
+        .controles-pedido {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; 
+            background: #e3f2fd; padding: 12px; border-radius: 10px; margin-bottom: 15px;
+        }
+        .control-group { display: flex; flex-direction: column; }
+        .input-estilo { padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 1.1rem; text-align: center; }
+
+        /* MENÚ DE PRODUCTOS */
+        .menu-container { display: flex; flex-direction: column; gap: 15px; }
+        @media (min-width: 768px) { .menu-container { flex-direction: row; } }
+
+        .menu-column { flex: 1; }
+        .btn-menu { 
+            width: 100%; text-align: left; padding: 15px; margin-bottom: 8px; 
+            background: #f8f9fa; border: 1px solid #ddd; border-radius: 10px; 
+            cursor: pointer; display: flex; justify-content: space-between; font-size: 1rem;
+        }
+        .btn-menu:active { background: #bbdefb; }
+
+        /* RESUMEN Y TOTAL */
+        .resumen-card { background: #fffde7; border: 2px solid #fbc02d; padding: 15px; border-radius: 12px; margin-top: 15px; }
+        .total-container { font-size: 1.5rem; text-align: right; margin: 10px 0; color: var(--success); font-weight: bold; }
+        .btn-enviar { width: 100%; padding: 18px; background: var(--success); color: white; border: none; border-radius: 12px; font-size: 1.2rem; cursor: pointer; font-weight: bold; }
+
+        /* TARJETAS DE PEDIDOS (COCINA Y MESERO) */
+        .pedido-card { 
+            background: white; border: 1px solid #ddd; padding: 15px; 
+            margin-bottom: 12px; border-radius: 12px; border-left: 8px solid var(--warning); 
+        }
+        .pedido-card.listo { border-left-color: var(--success); background: #f1f8e9; }
+        .btn-accion-card { margin-top: 10px; padding: 15px; border: none; border-radius: 10px; color: white; font-weight: bold; width: 100%; font-size: 1rem; }
+        .btn-finish { background: var(--warning); color: #000; }
+        .btn-serve { background: var(--success); }
+
+        /* TABLA CAJA RESPONSIVA */
+        .contenedor-tabla { overflow-x: auto; }
+        .tabla-ventas { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .tabla-ventas th, .tabla-ventas td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .tabla-ventas th { background: var(--dark); color: white; }
+
+        .hidden { display: none; }
+        .badge-cantidad { background: var(--primary); color: white; padding: 2px 8px; border-radius: 10px; font-weight: bold; margin-right: 5px; }
+    </style>
+</head>
+<body>
+
+    <header id="cabecera-principal">
+        <h1>Comedor El Chapín 🇬🇹</h1>
+        <div id="selector-rol">
+            <button class="btn-rol" onclick="cambiarVista('mesero')">🏃 MESERO</button>
+            <button class="btn-rol" onclick="cambiarVista('cocinero')">👨‍🍳 COCINA</button>
+            <button class="btn-rol" onclick="cambiarVista('caja')" style="border-color: var(--success); color: var(--success);">💰 CAJA</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <section id="vista-mesero" class="role-section hidden">
+            <button class="btn-regresar" onclick="regresarAlMenu()">⬅️ REGRESAR</button>
+            
+            <div class="controles-pedido">
+                <div class="control-group">
+                    <label>Mesa:</label>
+                    <input type="number" id="mesa" min="1" value="1" class="input-estilo">
+                </div>
+                <div class="control-group">
+                    <label>Cantidad:</label>
+                    <input type="number" id="cantidad-input" min="1" value="1" class="input-estilo">
+                </div>
+            </div>
+
+            <div class="menu-container">
+                <div class="menu-column">
+                    <h4 style="margin-top:0">🍔 Comidas</h4>
+                    <div id="menu-comida"></div>
+                </div>
+                <div class="menu-column">
+                    <h4 style="margin-top:0">🥤 Bebidas</h4>
+                    <div id="menu-bebida"></div>
+                </div>
+            </div>
+
+            <div class="resumen-card">
+                <h3 style="margin-top:0">Orden</h3>
+                <ul id="lista-temporal" style="list-style: none; padding: 0; margin: 0;"></ul>
+                <div class="total-container">TOTAL: Q<span id="total-pedido">0.00</span></div>
+                <button class="btn-enviar" onclick="enviarCocina()">ENVIAR PEDIDO 📤</button>
+            </div>
+            
+            <h3 style="margin-top:25px; border-bottom: 2px solid var(--success);">✅ Listos para servir</h3>
+            <div id="lista-servir"></div>
+        </section>
+
+        <section id="vista-cocinero" class="role-section hidden">
+            <button class="btn-regresar" onclick="regresarAlMenu()">⬅️ REGRESAR</button>
+            <h2>Órdenes Pendientes</h2>
+            <div id="lista-pendientes"></div>
+        </section>
+
+        <section id="vista-caja" class="role-section hidden">
+            <button class="btn-regresar" onclick="regresarAlMenu()">⬅️ REGRESAR</button>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+                <div style="background:#f1f8e9; padding:10px; border-radius:10px; text-align:center;">
+                    <small>Total Efectivo</small><br>
+                    <strong id="total-caja" style="font-size:1.3rem; color:var(--success)">Q0.00</strong>
+                </div>
+                <div style="background:#e3f2fd; padding:10px; border-radius:10px; text-align:center;">
+                    <small>Ventas</small><br>
+                    <strong id="conteo-ventas" style="font-size:1.3rem;">0</strong>
+                </div>
+            </div>
+            <div class="contenedor-tabla">
+                <table class="tabla-ventas">
+                    <thead><tr><th>Mesa</th><th>Detalle</th><th>Total</th></tr></thead>
+                    <tbody id="historial-ventas"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const menu = {
+            comidas: [
+                { nombre: "Shuco Mixto", precio: 25 }, { nombre: "Tamal", precio: 20 },
+                { nombre: "Caldo de Res", precio: 45 }, { nombre: "Pepián", precio: 50 }
+            ],
+            bebidas: [
+                { nombre: "Atol Elote", precio: 12 }, { nombre: "Jamaica", precio: 10 },
+                { nombre: "Gaseosa", precio: 8 }, { nombre: "Café", precio: 10 }
+            ]
+        };
+
+        let pedidos = [];
+        let pedidoTemporal = [];
+        let ventasRealizadas = [];
+
+        function cambiarVista(rol) {
+            document.querySelectorAll('.role-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('cabecera-principal').classList.add('hidden');
+            document.getElementById('vista-' + rol).classList.remove('hidden');
+            actualizarInterfaz();
+            if(rol === 'caja') actualizarCaja();
+            window.scrollTo(0,0);
+        }
+
+        function regresarAlMenu() {
+            document.querySelectorAll('.role-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('cabecera-principal').classList.remove('hidden');
+        }
+
+        function cargarMenu() {
+            const r = (items, id) => {
+                const div = document.getElementById(id);
+                items.forEach(i => {
+                    div.innerHTML += `
+                        <button class="btn-menu" onclick="agregarAlPedido('${i.nombre}', ${i.precio})">
+                            ${i.nombre} <span>Q${i.precio}</span>
+                        </button>`;
+                });
+            };
+            r(menu.comidas, 'menu-comida');
+            r(menu.bebidas, 'menu-bebida');
+        }
+
+        function agregarAlPedido(nombre, precio) {
+            const cant = parseInt(document.getElementById('cantidad-input').value) || 1;
+            const item = pedidoTemporal.find(i => i.nombre === nombre);
+            if (item) item.cantidad += cant; else pedidoTemporal.push({ nombre, precio, cantidad: cant });
+            document.getElementById('cantidad-input').value = 1;
+            renderizarPedidoTemporal();
+        }
+
+        function renderizarPedidoTemporal() {
+            const lista = document.getElementById('lista-temporal');
+            let total = 0; lista.innerHTML = "";
+            pedidoTemporal.forEach((item, index) => {
+                total += (item.precio * item.cantidad);
+                lista.innerHTML += `
+                <li style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #ddd;">
+                    <span><span class="badge-cantidad">${item.cantidad}</span> ${item.nombre}</span>
+                    <span style="color:red; font-weight:bold;" onclick="borrarItem(${index})">Eliminar</span>
+                </li>`;
+            });
+            document.getElementById('total-pedido').innerText = total.toFixed(2);
+        }
+
+        function borrarItem(index) {
+            pedidoTemporal.splice(index, 1);
+            renderizarPedidoTemporal();
+        }
+
+        function enviarCocina() {
+            const mesa = document.getElementById('mesa').value;
+            if (!mesa || pedidoTemporal.length === 0) return alert("Completa la mesa y el pedido");
+            
+            pedidos.push({
+                id: Date.now(),
+                mesa: mesa,
+                detalle: pedidoTemporal.map(i => `${i.cantidad}x ${i.nombre}`).join(", "),
+                total: pedidoTemporal.reduce((acc, c) => acc + (c.precio * c.cantidad), 0),
+                estado: 'pendiente'
+            });
+
+            pedidoTemporal = [];
+            renderizarPedidoTemporal();
+            actualizarInterfaz();
+            alert("¡Orden enviada!");
+        }
+
+        function marcarListo(id) {
+            pedidos.find(p => p.id === id).estado = 'listo';
+            actualizarInterfaz();
+        }
+
+        function marcarEntregado(id) {
+            const idx = pedidos.findIndex(p => p.id === id);
+            ventasRealizadas.push(pedidos[idx]);
+            pedidos.splice(idx, 1);
+            actualizarInterfaz();
+        }
+
+        function actualizarInterfaz() {
+            const lp = document.getElementById('lista-pendientes');
+            const ls = document.getElementById('lista-servir');
+            lp.innerHTML = ""; ls.innerHTML = "";
+            pedidos.forEach(p => {
+                const h = `<div class="pedido-card ${p.estado === 'listo' ? 'listo' : ''}">
+                    <strong>MESA: ${p.mesa} (Q${p.total})</strong>
+                    <p>${p.detalle}</p>
+                    ${p.estado === 'pendiente' 
+                        ? `<button class="btn-accion-card btn-finish" onclick="marcarListo(${p.id})">TERMINAR ✅</button>`
+                        : `<button class="btn-accion-card btn-serve" onclick="marcarEntregado(${p.id})">COBRAR Q${p.total} 💰</button>`}
+                </div>`;
+                if(p.estado === 'pendiente') lp.innerHTML += h; else ls.innerHTML += h;
+            });
+        }
+
+        function actualizarCaja() {
+            const c = document.getElementById('historial-ventas');
+            let t = 0; c.innerHTML = "";
+            ventasRealizadas.forEach(v => {
+                t += v.total;
+                c.innerHTML += `<tr><td>${v.mesa}</td><td>${v.detalle}</td><td>Q${v.total}</td></tr>`;
+            });
+            document.getElementById('total-caja').innerText = `Q${t.toFixed(2)}`;
+            document.getElementById('conteo-ventas').innerText = ventasRealizadas.length;
+        }
+
+        window.onload = cargarMenu;
+    </script>
+</body>
+</html>
